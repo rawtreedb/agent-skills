@@ -1,6 +1,6 @@
 ---
 name: rawtree
-description: Operate and query RawTree. Use for RawTree MCP tools, CLI, or API tasks involving authentication, databases, API keys, ingestion, tables, logs, read-only SQL, nested or Dynamic fields, query debugging, and performance.
+description: Operate and query RawTree. Use for RawTree MCP tools, CLI, or API tasks involving authentication, databases, API keys, ingestion, tables, logs, read-only SQL, nested or Dynamic fields, query debugging, performance, and caching or lambda-architecture patterns.
 metadata:
   author: rawtree
   version: "0.5.0"
@@ -20,8 +20,9 @@ Read every reference whose condition matches before acting:
 - For writing, reviewing, executing, or debugging SQL, read [references/query.md](references/query.md).
 - For mixed or uncertain types, missing values, casts, joins, arrays, grouping, ordering, dates, or query hints, also read [references/dynamic-fields.md](references/dynamic-fields.md).
 - For SQL queries that are slow or high-volume, automatic keys, predicate pruning, runtime measurement, or `EXPLAIN`, also read [references/performance.md](references/performance.md).
+- For repeated heavy aggregations, polled dashboards or endpoints, `CACHE INTO`, refreshable materialized views, or a lambda architecture (a precomputed incremental part merged with the newest rows), also read [references/cache-into.md](references/cache-into.md).
 
-An MCP, API, or CLI query requires both its interface reference and `query.md`. Load the Dynamic and performance references only when their branches apply. Routing is complete when every requested operation and RawTree-specific data risk maps to a loaded reference.
+An MCP, API, or CLI query requires both its interface reference and `query.md`. Load the Dynamic, performance, and cache references only when their branches apply. Routing is complete when every requested operation and RawTree-specific data risk maps to a loaded reference.
 
 ## Workflow
 
