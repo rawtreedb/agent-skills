@@ -1,12 +1,12 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "rawtree",
-  "version": "0.2.0",
+  "version": "0.3.2",
   "description": "Use RawTree to ingest, query, and analyze event data.",
   "author": {
     "name": "RawTree",
     "url": "https://rawtree.com",
-    "email": "contact@rawtree.com"
+    "email": "teamrt@rawtree.com"
   },
   "keywords": [
     "rawtree",
