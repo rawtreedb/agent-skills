@@ -39,12 +39,21 @@ API keys cannot manage organizations, membership, billing, or clusters. Save a n
 
 ## Query
 
-`POST /v1/query` accepts `sql` plus optional `query_id` and `format`. A structured `params` field is unsupported and is not bound into the SQL; omit it. Construct the final SQL in application code using a SQL-literal encoder or a narrow allowlist appropriate to the input contract. Never interpolate untrusted input directly or rely on shell quoting as SQL escaping. If safe construction cannot be established, stop before sending the request.
+`POST /v1/query` accepts `sql` plus optional `query_id`, `format`, and `parameters`. Read queries and `INSERT ... SELECT` bind `{name:Type}` placeholders from `parameters`, an object keyed by placeholder name; RawTree parses each value as the placeholder's type, and an omitted `Nullable` placeholder is NULL. Prefer placeholders over building SQL strings. The field is named `parameters`: `params` and `query_params` are silently ignored and surface only as `UNKNOWN_QUERY_PARAMETER`. When a value cannot be passed as a typed parameter, construct the SQL in application code using a SQL-literal encoder or a narrow allowlist appropriate to the input contract. Never interpolate untrusted input directly or rely on shell quoting as SQL escaping. If safe construction cannot be established, stop before sending the request.
 
 ```json
 {
   "sql": "SELECT count() AS rows FROM events",
   "format": "JSON"
+}
+```
+
+With placeholders:
+
+```json
+{
+  "sql": "SELECT * FROM events WHERE user = {user_id:String} LIMIT {n:UInt32}",
+  "parameters": { "user_id": "alice", "n": 10 }
 }
 ```
 
