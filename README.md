@@ -89,6 +89,7 @@ skills/
       openai.yaml
     references/
       api.md
+      cache-into.md
       cli.md
       dynamic-fields.md
       feedback.md
@@ -99,7 +100,7 @@ skills/
 
 ## Available Skills
 
-- `rawtree` — RawTree guidance for database, ingestion, querying, dynamic-column, and observability workflows.
+- `rawtree` — RawTree guidance for database, ingestion, querying, dynamic-column, query-performance, caching, and observability workflows.
 
 ## Examples
 

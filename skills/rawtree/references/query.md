@@ -24,7 +24,7 @@ RawTree injects an internal physical `__raw_data JSON` column. Undeclared, semi-
 3. Compose a narrow read-only query.
    - Select named logical paths. Use `__raw_data` only when the stored parent JSON object is genuinely required.
    - Add a deterministic `ORDER BY` whenever row order matters and a `LIMIT` while exploring rows.
-   - Start with `SELECT`, `WITH`, `EXPLAIN`, or `DESCRIBE`; RawTree's public query surfaces reject mutating statements.
+   - For reads, start with `SELECT`, `WITH`, `EXPLAIN`, or `DESCRIBE`. Some public query surfaces also accept authorized writes: `SELECT ... CACHE INTO` creates a view and is not read-only. See [cache-into.md](cache-into.md) for access requirements.
    - Keep user-provided values under application control: validate, allowlist, or safely escape them according to the calling interface.
    - Finish when the query is type-intentional, bounded for its purpose, and stable under schema evolution.
 

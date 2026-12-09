@@ -47,6 +47,10 @@ If a particular interface rejects the indexed form, use plain `EXPLAIN` for plan
 
 Run before-and-after variants over the same fixed literal range with `use_query_condition_cache = 0`, then compare rows and bytes read when exposed. A moving `now()` boundary or the query-condition cache can make the comparison misleading. Isolate one predicate at a time or inspect the full condition section before attributing pruning to a filter. Partial pruning can be normal because usable automatic-key prefixes may differ by part.
 
+## Cache Repeated Aggregations
+
+When the same heavy aggregation runs many times and slightly stale results are acceptable, read [cache-into.md](cache-into.md) before reaching for `CACHE INTO`. The same file covers the lambda architecture pattern. A cache does not make a single slow query cheaper; every refresh runs it again.
+
 ## Completion Check
 
 Finish optimization only when:
