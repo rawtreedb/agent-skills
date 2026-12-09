@@ -66,7 +66,7 @@ WHERE kind = 'chat:message'
   AND ts_bucket < '2026-11-08 00:00:00'
 ```
 
-- Name the destination without a database, as `events_hourly`. The hosted API and MCP require the destination to be in the selected database and reject a qualified name such as `default.events_hourly`, so select the right database first (the interface's `database` input or setting) before running the query.
+- Name the destination without a database, as `events_hourly`, and select the right database first (the interface's `database` input or setting). The hosted API and MCP reject cross-database destinations: a qualified name such as `default.events_hourly` is accepted only when its database is the selected one.
 - Define casts and aliases inside the cached `SELECT`; aliases from an outer `WITH` are not visible there.
 - Do not alias an expression with the name of a column it reads.
 - Include every dimension that the outer query filters or groups by.
