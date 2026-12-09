@@ -53,9 +53,10 @@ WITH hourly_counts AS (
         toStartOfHour(toDateTime(ts)) AS ts_bucket,
         count() AS bucket_count
     FROM events
-    WHERE ts >= toDateTime('2026-11-10 00:00:00') - INTERVAL 30 DAY
+    WHERE ts >= toDateTime('2026-10-11 00:00:00')
+      AND ts < toDateTime('2026-11-10 00:00:00')
     GROUP BY kind, tenant, ts_bucket
-    CACHE INTO events_hourly EVERY 5 MINUTE
+    CACHE INTO events_hourly TTL 1 DAY FROM LAST READ
 )
 SELECT sum(bucket_count) AS bucket_count
 FROM hourly_counts
@@ -70,7 +71,7 @@ WHERE kind = 'chat:message'
 - Do not alias an expression with the name of a column it reads.
 - Include every dimension that the outer query filters or groups by.
 - Re-aggregate outside with a function that combines the cached columns: `sum(bucket_count)` rather than `count()`. Counts, sums, minimums, and maximums need no `-State`; use `-State` and the matching `-Merge` only for aggregates that cannot be recombined from final values.
-- Bound the cached `SELECT` with a coarse rolling window. `now()` and `today()` are re-evaluated on each refresh, so the same view is reused. Requests outside the window are incomplete.
+- Close the cached window on both ends, or the cache keeps growing and every refresh rescans more history. The example caches a closed historical range, so it needs no schedule. For data that is still arriving, use an hour-aligned rolling window with a schedule, such as `WHERE ts >= toStartOfHour(now()) - INTERVAL 30 DAY` with `EVERY 1 HOUR`. `now()` is re-evaluated on each refresh, so the same view is reused. Keep the outer query's time bounds inside the cached window, because requests outside it are incomplete.
 - Compare the result with the original query over the same range.
 
 ## Choose Refresh and TTL
