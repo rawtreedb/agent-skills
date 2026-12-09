@@ -55,7 +55,7 @@ WITH hourly_counts AS (
     FROM events
     WHERE ts >= toDateTime('2026-11-10 00:00:00') - INTERVAL 30 DAY
     GROUP BY kind, tenant, ts_bucket
-    CACHE INTO default.events_hourly EVERY 5 MINUTE
+    CACHE INTO events_hourly EVERY 5 MINUTE
 )
 SELECT sum(bucket_count) AS bucket_count
 FROM hourly_counts
@@ -65,6 +65,7 @@ WHERE kind = 'chat:message'
   AND ts_bucket < '2026-11-08 00:00:00'
 ```
 
+- Name the destination without a database, as `events_hourly`. The hosted API and MCP require the destination to be in the selected database and reject a qualified name such as `default.events_hourly`, so select the right database first (the interface's `database` input or setting) before running the query.
 - Define casts and aliases inside the cached `SELECT`; aliases from an outer `WITH` are not visible there.
 - Do not alias an expression with the name of a column it reads.
 - Include every dimension that the outer query filters or groups by.
@@ -133,7 +134,7 @@ Current limitation with `CACHE INTO`: the boundary needs an insert-time column a
 | Refreshes keep failing | The last good result is served until `query_cache_views_max_failed_refreshes` (default 3) fail in a row, then reads error. |
 | TTL expires | The view is dropped and the next execution recreates it. |
 
-- A table is reused only when its `SELECT` (after analysis) and refresh clause match the query. To change either, use a new table name or `DROP VIEW`.
+- A table is reused only when its `SELECT` (after analysis) and refresh clause match the query. To change either, use a new table name.
 - Output columns need distinct names; alias duplicates such as `SELECT 1, 1`.
 - `ORDER BY` inside the cached query adds a `_row` column.
 - Settings in the creating query are stored in the view; later queries with other settings read the same view.
@@ -155,14 +156,11 @@ The first execution can take minutes on a large table and a client or MCP timeou
 
 ```sql
 SELECT * FROM system.view_refreshes WHERE database = 'db' AND view = 'v';
-SYSTEM REFRESH VIEW db.v;
-SYSTEM WAIT VIEW db.v;
-DROP VIEW db.v SYNC;
 ```
 
 Use scratch names and a short `TTL ... FROM LAST READ` while experimenting.
 
-After rollout, check `system.view_refreshes` for refresh duration against the interval (`last_success_duration_ms`), health (`status`, `failed_refreshes`, `exception`), usage (`reads`, `last_read_time`), and `ttl_seconds`. Retune by recreating the view.
+After rollout, check `system.view_refreshes` for refresh duration against the interval (`last_success_duration_ms`), health (`status`, `failed_refreshes`, `exception`), usage (`reads`, `last_read_time`), and `ttl_seconds`. Retune by creating the view again under a new table name.
 
 Repeated runs of an identical query get cheaper for reasons beyond this cache, even with `use_query_condition_cache = 0`. Treat repeat timings as best case: measure the first warm read and vary the literals between runs.
 
