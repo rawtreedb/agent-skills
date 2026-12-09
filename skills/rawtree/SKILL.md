@@ -1,6 +1,6 @@
 ---
 name: rawtree
-description: Operate and query RawTree. Use for RawTree MCP tools, CLI, or API tasks involving authentication, databases, API keys, ingestion, tables, logs, read-only SQL, nested or Dynamic fields, query debugging, performance, and feedback.
+description: Operate and query RawTree. Use for RawTree MCP tools, CLI, or API tasks involving authentication, databases, API keys, ingestion, tables, logs, read-only SQL, nested or Dynamic fields, query debugging, performance, caching with `CACHE INTO` or refreshable materialized views, lambda architecture (a precomputed incremental part merged with the newest rows), and feedback.
 metadata:
   author: rawtree
   version: "0.5.1"
