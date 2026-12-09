@@ -53,7 +53,7 @@ WITH hourly_counts AS (
         toStartOfHour(toDateTime(ts)) AS ts_bucket,
         count() AS bucket_count
     FROM events
-    WHERE ts >= now() - INTERVAL 30 DAY
+    WHERE ts >= toDateTime('2026-11-10 00:00:00') - INTERVAL 30 DAY
     GROUP BY kind, tenant, ts_bucket
     CACHE INTO default.events_hourly EVERY 5 MINUTE
 )
