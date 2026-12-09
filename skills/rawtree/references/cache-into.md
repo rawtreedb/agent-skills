@@ -45,12 +45,14 @@ Estimate before creating: run the cached `SELECT` as a plain query and check row
 
 A view is reused only when its query text is identical. A request literal inside the cached `SELECT`, such as a tenant id or date range, creates one view per value. Cache the general aggregate at the finest useful grain and apply request filters in the outer query:
 
+This example assumes `events.ts` is a `DateTime` column. If it is a `Dynamic` path, normalize it before filtering and bucketing; see [dynamic-fields.md](dynamic-fields.md).
+
 ```sql
 WITH hourly_counts AS (
     SELECT
         accurateCastOrNull(event_type, 'String') AS kind,
         accurateCastOrNull(tenant_id, 'UInt64') AS tenant,
-        toStartOfHour(toDateTime(ts)) AS ts_bucket,
+        toStartOfHour(ts) AS ts_bucket,
         count() AS bucket_count
     FROM events
     WHERE ts >= toDateTime('2026-10-11 00:00:00')
@@ -148,7 +150,7 @@ The first execution can take minutes on a large table and a client or MCP timeou
 - `WITH TOTALS` is unsupported, and the new analyzer must be enabled.
 - `WITH FILL` bounds must be constants.
 - A cached query cannot be shipped to other servers (non-`GLOBAL` subqueries on `Distributed` tables, parallel-replica subqueries); it fails with `NOT_IMPLEMENTED`. Put `CACHE` in the outer query.
-- Creating a view needs create grants, so read-only users cannot. Through the MCP `run-query` tool it needs an admin API key or a signed-in session, and the destination must be in the selected database.
+- Creating a cache view is a write; run it only when authorized. Hosted `POST /v1/query` and MCP `run-query` require an admin API key or a signed-in session, and the destination must be in the selected database. With direct SQL access, creating the view requires the database's create grants.
 - Readers need `SELECT` on the view only and see the definer's result. Grant it only to users allowed to see that data.
 - `EXPLAIN` around `CACHE INTO` is rejected by the MCP and API (`Unsupported cached query`). Validate syntax in a development database with a plain `SELECT ... CACHE INTO`.
 - The lambda architecture merge with `CACHE INTO` is blocked by the missing insert-time column; see [Lambda architecture](#lambda-architecture).
